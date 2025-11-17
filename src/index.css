@@ -4,7 +4,7 @@
 
 html, body {
     height: 100%;
-    overflow: hidden; /* prevent native scrollbar */
+    /* overflow: hidden; prevent native scrollbar */
   }
   
   [data-scroll-container] {
