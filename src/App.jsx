@@ -28,9 +28,27 @@ const App = () => {
   const [showCanvas, setShowCanvas] = useState(false);
 
   useEffect(() => {
-  document.title = "Chilli Mash Co. - Fiery Flavors, Sustainable Heat";
-}, []);
+    document.title = "Chilli Mash Co. - Fiery Flavors, Sustainable Heat";
+  }, []);
 
+  // 🔥🔥 ALWAYS START FROM TOP ON EVERY REFRESH
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
+    // Force immediate top reset
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
+    // Double safety (fix for Safari + Locomotive)
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }, 20);
+  }, []);
 
   const music1Ref = useRef(null);
   const music2Ref = useRef(null);
@@ -39,23 +57,6 @@ const App = () => {
 
   const isMusicOnRef = useRef(false);
   const isMusic2ActiveRef = useRef(false);
-
-  useEffect(() => {
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-
-    setTimeout(() => {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }, 10);
-  }, []);
-
 
   useEffect(() => {
     isMusicOnRef.current = isMusicOn;
@@ -67,19 +68,18 @@ const App = () => {
 
   const getScrollConfig = () => {
     const isMobile = window.innerWidth < 768;
-    const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
 
     return {
       el: containerRef.current,
       smooth: true,
-      lerp: isMobile ? 0.12 : 0.08, 
-      multiplier: isMobile ? 0.9 : 1.2, 
+      lerp: isMobile ? 0.12 : 0.08,
+      multiplier: isMobile ? 0.9 : 1.2,
       smartphone: {
         smooth: true,
-        breakpoint: 0, 
+        breakpoint: 0,
       },
       tablet: {
-        smooth: true, 
+        smooth: true,
         breakpoint: 0,
       },
     };
@@ -91,23 +91,26 @@ const App = () => {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     } catch {}
-    if (locoInstance && typeof locoInstance.scrollTo === "function") {
+
+    if (locoInstance?.scrollTo) {
       try {
         locoInstance.scrollTo(0, { duration: 0 });
       } catch {}
     }
   };
 
+  // 🔥🔥 INITIALIZE LOCOMOTIVE + FORCE TOP 3 TIMES
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const loco = new LocomotiveScroll(getScrollConfig()); 
+    const loco = new LocomotiveScroll(getScrollConfig());
     locoRef.current = loco;
 
+    // Triple-force top to fix every browser
     forceScrollTop(loco);
-
     const t1 = setTimeout(() => forceScrollTop(loco), 50);
-    const t2 = setTimeout(() => forceScrollTop(loco), 200);
+    const t2 = setTimeout(() => forceScrollTop(loco), 150);
+
     resetTimeoutsRef.current.push(t1, t2);
 
     const handleResize = () => {
@@ -128,6 +131,10 @@ const App = () => {
     };
   }, []);
 
+  // ======================
+  // (Rest of your code SAME)
+  // ======================
+
   useEffect(() => {
     if (showCanvas) document.body.classList.add("force-black");
     else document.body.classList.remove("force-black");
@@ -147,6 +154,7 @@ const App = () => {
   const animateAllCanvases = () => {
     Object.values(canvasRefs).forEach((ref) => {
       if (!ref.current || !growingRef.current) return;
+
       const canvas = ref.current;
       const growing = growingRef.current;
 
@@ -203,7 +211,6 @@ const App = () => {
     animateAllCanvases();
   }, [showCanvas]);
 
-  
   const handleToggleCanvas = (e) => {
     const x = e.clientX;
     const y = e.clientY;
@@ -219,7 +226,6 @@ const App = () => {
     setShowCanvas((prev) => !prev);
   };
 
-  
   useEffect(() => {
     music1Ref.current = new Audio("/Music-1.mp3");
     music2Ref.current = new Audio("/Music-2.mp3");
@@ -235,8 +241,8 @@ const App = () => {
       const turnOn = e.detail?.turnOn;
 
       if (turnOn) {
-        if (isMusic2ActiveRef.current) music2Ref.current.play().catch(() => {});
-        else music1Ref.current.play().catch(() => {});
+        if (isMusic2ActiveRef.current) music2Ref.current.play();
+        else music1Ref.current.play();
 
         setIsMusicOn(true);
         isMusicOnRef.current = true;
@@ -250,11 +256,9 @@ const App = () => {
     };
 
     window.addEventListener("music-toggle", handleMusicToggle);
-    return () =>
-      window.removeEventListener("music-toggle", handleMusicToggle);
+    return () => window.removeEventListener("music-toggle", handleMusicToggle);
   }, []);
 
- 
   useEffect(() => {
     const handleToggleSecondMusic = () => {
       if (!isMusicOnRef.current) {
@@ -266,13 +270,13 @@ const App = () => {
       if (isMusic2ActiveRef.current) {
         music2Ref.current.pause();
         music2Ref.current.currentTime = 0;
-        music1Ref.current.play().catch(() => {});
+        music1Ref.current.play();
         setIsMusic2Active(false);
         isMusic2ActiveRef.current = false;
       } else {
         music1Ref.current.pause();
         music1Ref.current.currentTime = 0;
-        music2Ref.current.play().catch(() => {});
+        music2Ref.current.play();
         setIsMusic2Active(true);
         isMusic2ActiveRef.current = true;
       }
@@ -295,7 +299,6 @@ const App = () => {
     };
   }, []);
 
-  
   return (
     <>
       <CustomCursor />
@@ -459,9 +462,6 @@ const App = () => {
 };
 
 export default App;
-
-
-
 
 
 
