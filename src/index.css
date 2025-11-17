@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+
+
+html, body {
+    height: 100%;
+    overflow: hidden; /* prevent native scrollbar */
+  }
+  
+  [data-scroll-container] {
+    overflow: hidden !important;
+  }
+  
+  canvas{
+    pointer-events: none;
+  }
+  * {
+  user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+}
+
+
+.Growing {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 500vw;
+  height: 500vw;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform, background-color;
+  transform: translate(-50%, -50%) scale(0);
+  /* background-color: #ffffff; */
+}
+
+body.force-black  {
+  color: #000 !important;
+  border-color: #000/10 !important;
+}
+
+body.force-black .nav-ignore *,
+body.force-black .nav-ignore svg,
+body.force-black .nav-ignore svg * {
+  color: inherit !important;
+  fill: inherit !important;
+  stroke: inherit !important;
+  border-color: inherit !important;
+}
+
+
+/* ✅ Icons stay same */
+/* body.force-black svg,
+body.force-black svg *,
+body.force-black path,
+body.force-black circle,
+body.force-black rect {
+  stroke: inherit !important;
+  fill: inherit !important;
+  color: inherit !important;
+} */
